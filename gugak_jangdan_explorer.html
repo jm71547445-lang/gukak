@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국악 장단 탐험대</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f7fb;margin:0}
+header{background:#2c3e50;color:white;padding:20px;text-align:center}
+section{background:white;margin:15px;padding:15px;border-radius:10px}
+button{padding:8px 12px;margin:4px}
+.badge{display:inline-block;padding:6px 10px;border:1px solid #999;border-radius:20px;margin:4px}
+#rhythmBox{font-size:28px;font-weight:bold;height:50px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 국악 장단 탐험대</h1>
+<p>초등 5학년 국악 장단 학습 프로그램</p>
+</header>
+
+<section>
+<h2>1. 장단 배우기</h2>
+<button onclick="showPattern('세마치','덩 덕 쿵 덕')">세마치</button>
+<button onclick="showPattern('굿거리','덩 기덕 쿵 더러러러')">굿거리</button>
+<button onclick="showPattern('자진모리','덩 덕쿵덕 덩덕쿵덕')">자진모리</button>
+<p id="pattern"></p>
+</section>
+
+<section>
+<h2>2. AI 리듬 따라치기</h2>
+<p>시작 후 스페이스바를 눌러 박자를 맞춰보세요.</p>
+<button onclick="startGame()">게임 시작</button>
+<div id="rhythmBox"></div>
+<p id="score"></p>
+</section>
+
+<section>
+<h2>3. 국악 속 장단 찾기</h2>
+<p>다음 구음을 보고 알맞은 장단을 선택하세요.</p>
+<p><b>덩 기덕 쿵 더러러러</b></p>
+<button onclick="quiz('세마치')">세마치</button>
+<button onclick="quiz('굿거리')">굿거리</button>
+<button onclick="quiz('자진모리')">자진모리</button>
+<p id="quizResult"></p>
+</section>
+
+<section>
+<h2>4. 나만의 장단 만들기</h2>
+<button onclick="addBeat('덩')">덩</button>
+<button onclick="addBeat('덕')">덕</button>
+<button onclick="addBeat('쿵')">쿵</button>
+<button onclick="addBeat('기덕')">기덕</button>
+<p id="compose"></p>
+<button onclick="clearBeat()">초기화</button>
+</section>
+
+<section>
+<h2>5. 탐험 배지</h2>
+<div id="badges"></div>
+</section>
+
+<script>
+let compose=[];
+function showPattern(name,pattern){
+ document.getElementById('pattern').innerText=name+" : "+pattern;
+ gainBadge(name+" 학습 완료");
+}
+
+function quiz(ans){
+ let text=(ans==="굿거리")?"정답!":"아쉬워요. 다시 도전!";
+ document.getElementById('quizResult').innerText=text;
+ if(ans==="굿거리") gainBadge("장단 탐정");
+}
+
+function addBeat(b){
+ compose.push(b);
+ document.getElementById('compose').innerText=compose.join(" - ");
+}
+function clearBeat(){
+ compose=[];
+ document.getElementById('compose').innerText="";
+}
+
+let running=false;
+let hits=0;
+
+function startGame(){
+ running=true;
+ hits=0;
+ document.getElementById('rhythmBox').innerText="3초 동안 스페이스바!";
+ setTimeout(()=>{
+   running=false;
+   let score=Math.min(100,hits*10);
+   document.getElementById('score').innerText="정확도 추정 : "+score+"%";
+   if(score>=70) gainBadge("리듬 마스터");
+ },3000);
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.code==="Space" && running) hits++;
+});
+
+function gainBadge(name){
+ let badges=JSON.parse(localStorage.getItem('badges')||'[]');
+ if(!badges.includes(name)){
+   badges.push(name);
+   localStorage.setItem('badges',JSON.stringify(badges));
+ }
+ renderBadges();
+}
+
+function renderBadges(){
+ let badges=JSON.parse(localStorage.getItem('badges')||'[]');
+ document.getElementById('badges').innerHTML=badges.map(
+ b=>'<span class="badge">🏅 '+b+'</span>'
+ ).join('');
+}
+renderBadges();
+</script>
+</body>
+</html>
